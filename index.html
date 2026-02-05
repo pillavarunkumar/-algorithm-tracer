@@ -3,11 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Algorithm Tracer - Learn & Practice Algorithms</title>
+    <title>Algorithm Tracer</title>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div id="app">
@@ -15,7 +13,7 @@
         <header class="header">
             <div class="header-content">
                 <div class="logo">
-                    <h1>🔍 Algorithm Tracer</h1>
+                    <h1>Algorithm Tracer</h1>
                 </div>
                 <nav class="nav">
                     <button class="nav-btn" id="dashboardBtn">Dashboard</button>
@@ -107,88 +105,144 @@
 
             <!-- Algorithm Tracer Section -->
             <section class="tracer-section hidden" id="tracerSection">
-                <div class="tracer-container">
-                    <div class="tracer-header">
-                        <h2>Algorithm Tracer</h2>
-                        <div class="tracer-actions">
-                            <button class="btn btn-primary" id="saveAlgorithmBtn">💾 Save</button>
-                            <button class="btn btn-secondary" id="loadAlgorithmBtn">📁 Load</button>
-                            <button class="btn btn-secondary" id="shareAlgorithmBtn">🔗 Share</button>
-                        </div>
-                    </div>
-
-                    <div class="tracer-content">
-                        <!-- Code Editor Panel -->
-                        <div class="editor-panel">
-                            <div class="panel-header">
-                                <h3>Code Editor</h3>
-                                <div class="editor-actions">
-                                    <select class="language-select" id="languageSelect">
-                                        <option value="javascript">JavaScript</option>
-                                        <option value="python">Python</option>
-                                        <option value="java">Java</option>
-                                        <option value="cpp">C++</option>
-                                    </select>
-                                    <button class="btn btn-sm" id="formatCodeBtn">🎨 Format</button>
+                <!-- Input Screen -->
+                <div class="input-screen" id="inputScreen">
+                    <div class="tracer-container">
+                        <h2>Enter Your Algorithm</h2>
+                        
+                        <div class="algorithm-input">
+                            <div class="input-header">
+                                <h3>Algorithm</h3>
+                                <div class="input-actions">
+                                    <button class="btn btn-secondary" id="loadExampleBtn">Load Example</button>
+                                    <button class="btn btn-secondary" id="clearBtn">Clear</button>
+                                    <button class="btn btn-primary" id="saveAlgorithmBtn">💾 Save</button>
                                 </div>
                             </div>
-                            <div class="code-editor" id="codeEditor"></div>
-                        </div>
+                            <textarea 
+                                id="algorithmInput" 
+                                class="algorithm-textarea" 
+                                placeholder="Enter your algorithm here...
 
-                        <!-- Input Panel -->
-                        <div class="input-panel">
-                            <div class="panel-header">
-                                <h3>Input</h3>
+Example:
+step-1: start
+step-2: read Number
+step-3: if (Number > 0):
+          print &quot;Positive&quot;
+step-4: print &quot;Done&quot;
+step-5: stop"
+                                spellcheck="false"
+                            ></textarea>
+                            
+                            <div class="input-controls">
+                                <button class="btn btn-primary btn-large" id="startTracingBtn">Start Tracing</button>
                             </div>
-                            <textarea class="input-textarea" id="inputTextarea" placeholder="Enter input values..."></textarea>
-                            <button class="btn btn-primary" id="startTracingBtn">▶️ Start Tracing</button>
-                        </div>
-
-                        <!-- Output Panel -->
-                        <div class="output-panel">
-                            <div class="panel-header">
-                                <h3>Output</h3>
-                            </div>
-                            <div class="output-display" id="outputDisplay">
-                                <p>Output will appear here...</p>
+                            
+                            <div class="algorithm-rules">
+                                <h4>Algorithm Rules:</h4>
+                                <ul>
+                                    <li>Must start with <code>start</code> and end with <code>stop</code></li>
+                                    <li>Use sequential steps: <code>step-1</code>, <code>step-2</code>, etc.</li>
+                                    <li>Variable names must be PascalCase (e.g., <code>MyVariable</code>)</li>
+                                    <li>Commands: <code>print</code>, <code>read</code>, <code>goto</code>, <code>if</code>, assignment</li>
+                                    <li>If blocks require proper indentation</li>
+                                </ul>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Trace Table -->
-                    <div class="trace-table-container">
-                        <div class="panel-header">
-                            <h3>Trace Table</h3>
-                        </div>
-                        <div class="trace-table-wrapper">
-                            <table class="trace-table" id="traceTable">
-                                <thead>
-                                    <tr>
-                                        <th>Step</th>
-                                        <th>Line</th>
-                                        <th>Variables</th>
-                                        <th>Output</th>
-                                        <th>Description</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="traceTableBody">
-                                    <tr>
-                                        <td colspan="5" class="no-data">No trace data available. Start tracing to see step-by-step execution.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                <!-- Execution Screen -->
+                <div class="execution-screen hidden" id="executionScreen">
+                    <div class="tracer-container">
+                        <h2>Algorithm Tracer</h2>
+                        
+                        <div class="execution-content">
+                            <!-- Left Panel - Algorithm Display -->
+                            <div class="algorithm-display">
+                                <div class="panel-header">
+                                    <h3>Algorithm</h3>
+                                    <div class="algorithm-info">
+                                        <span id="currentStepDisplay">Step: 1</span>
+                                        <button class="btn btn-secondary" id="newCodeBtn">New Code</button>
+                                    </div>
+                                </div>
+                                <div class="code-display" id="codeDisplay">
+                                    <!-- Algorithm code will be displayed here with syntax highlighting -->
+                                </div>
+                            </div>
 
-                    <!-- Playback Controls -->
-                    <div class="playback-controls">
-                        <button class="btn btn-secondary" id="restartBtn">🔄 Restart</button>
-                        <button class="btn btn-secondary" id="previousBtn">⏮️ Previous</button>
-                        <button class="btn btn-primary" id="nextBtn">⏭️ Next</button>
-                        <button class="btn btn-secondary" id="playBtn">▶️ Auto Play</button>
-                        <div class="speed-control">
-                            <label for="speedSlider">Speed:</label>
-                            <input type="range" id="speedSlider" min="1" max="10" value="5">
+                            <!-- Right Panel - Trace Table and Output -->
+                            <div class="trace-panel">
+                                <!-- Trace Table -->
+                                <div class="trace-table-container">
+                                    <div class="panel-header">
+                                        <h3>Trace Table</h3>
+                                    </div>
+                                    <div class="trace-table-wrapper">
+                                        <table class="trace-table" id="traceTable">
+                                            <thead>
+                                                <tr id="traceHeader">
+                                                    <th>Step</th>
+                                                    <!-- Variable headers will be added dynamically -->
+                                                    <th>Output</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="traceTableBody">
+                                                <tr>
+                                                    <td colspan="2" class="no-data">No trace data available</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Console Output -->
+                                <div class="console-output">
+                                    <div class="panel-header">
+                                        <h3>Output</h3>
+                                        <button class="btn btn-sm btn-secondary" id="clearOutputBtn">Clear</button>
+                                    </div>
+                                    <div class="console-display" id="consoleOutput">
+                                        <div class="console-line">Output will appear here...</div>
+                                    </div>
+                                </div>
+
+                                <!-- Input Field (hidden by default) -->
+                                <div class="input-field-container hidden" id="inputFieldContainer">
+                                    <div class="panel-header">
+                                        <h3>Input Required</h3>
+                                    </div>
+                                    <div class="input-field-wrapper">
+                                        <label for="variableInput">Enter value for <span id="variableName"></span>:</label>
+                                        <input type="text" id="variableInput" class="variable-input">
+                                        <button class="btn btn-primary" id="submitInputBtn">Submit</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Playback Controls -->
+                        <div class="playback-controls">
+                            <button class="btn btn-secondary" id="restartBtn">🔄 Restart</button>
+                            <button class="btn btn-secondary" id="previousBtn">⏮️ Previous</button>
+                            <button class="btn btn-primary" id="nextBtn">⏭️ Next</button>
+                            <button class="btn btn-secondary" id="playBtn">▶️ Auto Play</button>
+                            <div class="speed-control">
+                                <label for="speedSlider">Speed:</label>
+                                <input type="range" id="speedSlider" min="1" max="10" value="5">
+                            </div>
+                        </div>
+
+                        <!-- Error Display -->
+                        <div class="error-container hidden" id="errorContainer">
+                            <div class="error-header">
+                                <h3>❌ Error</h3>
+                                <button class="btn-close" id="closeErrorBtn">×</button>
+                            </div>
+                            <div class="error-message" id="errorMessage">
+                                <!-- Error messages will appear here -->
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -200,39 +254,41 @@
                     <h2>Algorithm Learning Guide</h2>
                     <div class="learning-content">
                         <div class="learning-sidebar">
-                            <h3>Topics</h3>
-                            <ul class="topic-list">
-                                <li class="topic-item active" data-topic="basics">Programming Basics</li>
-                                <li class="topic-item" data-topic="datastructures">Data Structures</li>
-                                <li class="topic-item" data-topic="sorting">Sorting Algorithms</li>
-                                <li class="topic-item" data-topic="searching">Searching Algorithms</li>
-                                <li class="topic-item" data-topic="recursion">Recursion</li>
-                                <li class="topic-item" data-topic="dynamic">Dynamic Programming</li>
-                                <li class="topic-item" data-topic="graph">Graph Algorithms</li>
+                            <h3>Algorithm Commands</h3>
+                            <ul class="command-list">
+                                <li class="command-item active" data-command="basics">Basic Structure</li>
+                                <li class="command-item" data-command="variables">Variables</li>
+                                <li class="command-item" data-command="input">Input/Output</li>
+                                <li class="command-item" data-command="control">Control Flow</li>
+                                <li class="command-item" data-command="examples">Examples</li>
                             </ul>
                         </div>
                         <div class="learning-main">
                             <div class="learning-content-area" id="learningContentArea">
-                                <h3>Programming Basics</h3>
+                                <h3>Basic Structure</h3>
                                 <div class="learning-content-text">
-                                    <h4>Variables and Data Types</h4>
-                                    <p>Variables are containers for storing data values. In programming, you need to declare the type of data you'll be working with.</p>
+                                    <h4>Algorithm Syntax</h4>
+                                    <p>Algorithms must follow strict structure rules:</p>
                                     
-                                    <h4>Control Structures</h4>
-                                    <p>Control structures determine the flow of execution in your program. This includes conditional statements (if/else) and loops (for, while).</p>
-                                    
-                                    <h4>Functions</h4>
-                                    <p>Functions are reusable blocks of code that perform specific tasks. They help organize code and make it more modular.</p>
-                                </div>
-                                
-                                <div class="learning-rules">
-                                    <h4>Key Rules to Remember:</h4>
+                                    <div class="code-example">
+                                        <pre><code>step-1: start
+step-2: [your algorithm commands]
+step-99: stop</code></pre>
+                                    </div>
+
+                                    <h4>Required Elements</h4>
                                     <ul>
-                                        <li>Always initialize variables before use</li>
-                                        <li>Use meaningful variable names</li>
-                                        <li>Break complex problems into smaller functions</li>
-                                        <li>Test your code with different inputs</li>
-                                        <li>Handle edge cases and errors</li>
+                                        <li><strong>start</strong> - Must be the first command (step-1)</li>
+                                        <li><strong>stop</strong> - Must be the last command</li>
+                                        <li><strong>Sequential steps</strong> - Steps must be numbered sequentially (step-1, step-2, etc.)</li>
+                                        <li><strong>No blank lines</strong> - Every line must contain a valid command</li>
+                                    </ul>
+
+                                    <h4>Step Numbering Rules</h4>
+                                    <ul>
+                                        <li>Use format: <code>step-N:</code> where N is 1-99</li>
+                                        <li>Steps must be sequential (no gaps)</li>
+                                        <li>Maximum 99 steps per algorithm</li>
                                     </ul>
                                 </div>
                             </div>
@@ -247,21 +303,31 @@
                     <h2>Practice Mode</h2>
                     <div class="practice-content">
                         <div class="practice-sidebar">
-                            <h3>Challenges</h3>
+                            <h3>Algorithm Challenges</h3>
                             <div class="challenge-list">
                                 <div class="challenge-item" data-difficulty="easy">
-                                    <h4>Array Sum</h4>
-                                    <p>Calculate the sum of all elements in an array.</p>
+                                    <h4>Simple Addition</h4>
+                                    <p>Read two numbers and print their sum</p>
+                                    <span class="difficulty easy">Easy</span>
+                                </div>
+                                <div class="challenge-item" data-difficulty="easy">
+                                    <h4>Number Sign</h4>
+                                    <p>Check if a number is positive, negative, or zero</p>
                                     <span class="difficulty easy">Easy</span>
                                 </div>
                                 <div class="challenge-item" data-difficulty="medium">
-                                    <h4>Binary Search</h4>
-                                    <p>Implement binary search algorithm.</p>
+                                    <h4>Factorial Calculator</h4>
+                                    <p>Calculate the factorial of a number using loops</p>
+                                    <span class="difficulty medium">Medium</span>
+                                </div>
+                                <div class="challenge-item" data-difficulty="medium">
+                                    <h4>Prime Number Check</h4>
+                                    <p>Determine if a given number is prime</p>
                                     <span class="difficulty medium">Medium</span>
                                 </div>
                                 <div class="challenge-item" data-difficulty="hard">
-                                    <h4>Quick Sort</h4>
-                                    <p>Implement quick sort algorithm.</p>
+                                    <h4>Sorting Algorithm</h4>
+                                    <p>Implement bubble sort to sort an array</p>
                                     <span class="difficulty hard">Hard</span>
                                 </div>
                             </div>
@@ -280,16 +346,11 @@
         <!-- Footer -->
         <footer class="footer">
             <div class="footer-content">
-                <p>&copy; 2024 Algorithm Tracer. Built for learning and practicing algorithms.</p>
+                <p>&copy; 2024 Algorithm Tracer. Built for learning algorithm fundamentals.</p>
             </div>
         </footer>
     </div>
 
-    <!-- Scripts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/python/python.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/clike/clike.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

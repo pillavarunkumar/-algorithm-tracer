@@ -1,14 +1,16 @@
-// Algorithm Tracer JavaScript
+// Algorithm Tracer JavaScript - Exact Match to Reference Website
 class AlgorithmTracer {
     constructor() {
         this.currentUser = null;
         this.currentSection = 'auth';
-        this.codeEditor = null;
-        this.traceData = [];
+        this.algorithm = null;
+        this.executionState = null;
         this.currentStep = 0;
         this.isPlaying = false;
         this.playInterval = null;
         this.savedAlgorithms = [];
+        this.variables = new Map();
+        this.output = [];
         this.init();
     }
 
@@ -20,39 +22,8 @@ class AlgorithmTracer {
     }
 
     initializeApp() {
-        // Initialize CodeMirror
-        this.codeEditor = CodeMirror(document.getElementById('codeEditor'), {
-            mode: 'javascript',
-            theme: 'default',
-            lineNumbers: true,
-            autoCloseBrackets: true,
-            matchBrackets: true,
-            indentUnit: 4,
-            tabSize: 4,
-            lineWrapping: true
-        });
-
-        // Set default code
-        this.codeEditor.setValue(`// Example: Bubble Sort Algorithm
-function bubbleSort(arr) {
-    let n = arr.length;
-    for (let i = 0; i < n - 1; i++) {
-        for (let j = 0; j < n - i - 1; j++) {
-            if (arr[j] > arr[j + 1]) {
-                // Swap elements
-                let temp = arr[j];
-                arr[j] = arr[j + 1];
-                arr[j + 1] = temp;
-            }
-        }
-    }
-    return arr;
-}
-
-// Test the algorithm
-let inputArray = [64, 34, 25, 12, 22, 11, 90];
-let sortedArray = bubbleSort(inputArray);
-console.log("Sorted array:", sortedArray);`);
+        // Initialize the application
+        console.log('Algorithm Tracer initialized');
     }
 
     setupEventListeners() {
@@ -131,34 +102,45 @@ console.log("Sorted array:", sortedArray);`);
             this.showSection('practice');
         });
 
-        // Tracer controls
-        document.getElementById('languageSelect').addEventListener('change', (e) => {
-            this.changeLanguage(e.target.value);
+        // Tracer controls - Input Screen
+        document.getElementById('loadExampleBtn').addEventListener('click', () => {
+            this.loadExampleAlgorithm();
         });
 
-        document.getElementById('formatCodeBtn').addEventListener('click', () => {
-            this.formatCode();
-        });
-
-        document.getElementById('startTracingBtn').addEventListener('click', () => {
-            this.startTracing();
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            this.clearAlgorithmInput();
         });
 
         document.getElementById('saveAlgorithmBtn').addEventListener('click', () => {
             this.saveAlgorithm();
         });
 
-        document.getElementById('loadAlgorithmBtn').addEventListener('click', () => {
-            this.loadAlgorithm();
+        document.getElementById('startTracingBtn').addEventListener('click', () => {
+            this.startTracing();
         });
 
-        document.getElementById('shareAlgorithmBtn').addEventListener('click', () => {
-            this.shareAlgorithm();
+        // Tracer controls - Execution Screen
+        document.getElementById('newCodeBtn').addEventListener('click', () => {
+            this.returnToInput();
+        });
+
+        document.getElementById('clearOutputBtn').addEventListener('click', () => {
+            this.clearOutput();
+        });
+
+        document.getElementById('submitInputBtn').addEventListener('click', () => {
+            this.submitVariableInput();
+        });
+
+        document.getElementById('variableInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.submitVariableInput();
+            }
         });
 
         // Playback controls
         document.getElementById('restartBtn').addEventListener('click', () => {
-            this.restartTracing();
+            this.restartExecution();
         });
 
         document.getElementById('previousBtn').addEventListener('click', () => {
@@ -173,10 +155,15 @@ console.log("Sorted array:", sortedArray);`);
             this.toggleAutoPlay();
         });
 
+        // Error handling
+        document.getElementById('closeErrorBtn').addEventListener('click', () => {
+            this.hideError();
+        });
+
         // Learning topics
-        document.querySelectorAll('.topic-item').forEach(item => {
+        document.querySelectorAll('.command-item').forEach(item => {
             item.addEventListener('click', (e) => {
-                this.selectLearningTopic(e.target.dataset.topic);
+                this.selectLearningTopic(e.target.dataset.command);
             });
         });
 
@@ -223,7 +210,7 @@ console.log("Sorted array:", sortedArray);`);
         const email = document.getElementById('loginEmail').value;
         const password = document.getElementById('loginPassword').value;
 
-        // Simulate authentication (in real app, this would be an API call)
+        // Simulate authentication
         if (email && password) {
             this.currentUser = {
                 id: Date.now(),
@@ -242,7 +229,7 @@ console.log("Sorted array:", sortedArray);`);
         const email = document.getElementById('registerEmail').value;
         const password = document.getElementById('registerPassword').value;
 
-        // Simulate registration (in real app, this would be an API call)
+        // Simulate registration
         if (name && email && password) {
             this.currentUser = {
                 id: Date.now(),
@@ -323,167 +310,653 @@ console.log("Sorted array:", sortedArray);`);
         }
     }
 
-    // Code Editor Management
-    changeLanguage(language) {
-        const modeMap = {
-            'javascript': 'javascript',
-            'python': 'python',
-            'java': 'text/x-java',
-            'cpp': 'text/x-c++src'
-        };
+    // Algorithm Tracer - Core Functionality
 
-        this.codeEditor.setOption('mode', modeMap[language]);
+    // Load Example Algorithm
+    loadExampleAlgorithm() {
+        const exampleAlgorithm = `step-1: start
+step-2: read Number
+step-3: if (Number > 0):
+          print "Positive"
+step-4: if (Number < 0):
+          print "Negative"
+step-5: if (Number == 0):
+          print "Zero"
+step-6: print "Done"
+step-7: stop`;
+        
+        document.getElementById('algorithmInput').value = exampleAlgorithm;
     }
 
-    formatCode() {
-        // Simple code formatting (in real app, use a proper formatter)
-        const code = this.codeEditor.getValue();
-        // This is a placeholder - real formatting would be more complex
-        this.codeEditor.setValue(code);
+    // Clear Algorithm Input
+    clearAlgorithmInput() {
+        document.getElementById('algorithmInput').value = '';
     }
 
-    // Algorithm Tracing
+    // Start Tracing
     startTracing() {
-        const code = this.codeEditor.getValue();
-        const input = document.getElementById('inputTextarea').value;
+        const algorithmText = document.getElementById('algorithmInput').value.trim();
+        
+        if (!algorithmText) {
+            this.showError('Please enter an algorithm');
+            return;
+        }
 
         try {
-            // Clear previous trace data
-            this.traceData = [];
-            this.currentStep = 0;
-
-            // Create a sandboxed environment for execution
-            const result = this.executeAlgorithm(code, input);
+            // Parse and validate algorithm
+            this.algorithm = this.parseAlgorithm(algorithmText);
             
-            // Update output display
-            document.getElementById('outputDisplay').textContent = result.output;
+            // Initialize execution state
+            this.initializeExecution();
             
-            // Update trace table
-            this.updateTraceTable(result.trace);
+            // Switch to execution screen
+            this.showExecutionScreen();
             
-            // Enable playback controls
-            this.enablePlaybackControls();
+            // Display algorithm
+            this.displayAlgorithm();
+            
+            // Initialize trace table
+            this.initializeTraceTable();
+            
+            // Start execution
+            this.executeStep();
             
         } catch (error) {
-            document.getElementById('outputDisplay').textContent = `Error: ${error.message}`;
+            this.showError(error.message);
         }
     }
 
-    executeAlgorithm(code, input) {
-        // This is a simplified execution model
-        // In a real implementation, you'd need proper AST parsing and step-by-step execution
+    // Parse Algorithm
+    parseAlgorithm(text) {
+        const lines = text.split('\n').map(line => line.trim()).filter(line => line);
+        const algorithm = {
+            steps: [],
+            variables: new Set(),
+            maxStep: 0
+        };
+
+        let stepNumber = 1;
+        let inIfBlock = false;
+        let ifBlockStep = 0;
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            
+            // Check if this is an indented if block line
+            if (line.startsWith('          ') || line.startsWith('           ')) {
+                if (!inIfBlock) {
+                    throw new Error(`Unexpected indentation at line ${i + 1}`);
+                }
+                
+                const indentedCommand = line.trim();
+                const subStep = {
+                    type: 'substep',
+                    step: ifBlockStep,
+                    subStep: String.fromCharCode(97 + algorithm.steps[algorithm.steps.length - 1].subSteps.length), // a, b, c...
+                    command: indentedCommand,
+                    lineNumber: i + 1
+                };
+                
+                algorithm.steps[algorithm.steps.length - 1].subSteps.push(subStep);
+                continue;
+            }
+
+            // Parse regular step
+            const stepMatch = line.match(/^step-(\d+):\s*(.+)$/);
+            if (!stepMatch) {
+                throw new Error(`Invalid step format at line ${i + 1}. Expected format: step-N: command`);
+            }
+
+            const currentStep = parseInt(stepMatch[1]);
+            const command = stepMatch[2];
+
+            // Validate step sequence
+            if (currentStep !== stepNumber) {
+                throw new Error(`Step sequence error at line ${i + 1}. Expected step-${stepNumber}, found step-${currentStep}`);
+            }
+
+            // Parse command
+            const parsedCommand = this.parseCommand(command, currentStep);
+            
+            const step = {
+                type: 'step',
+                step: currentStep,
+                command: parsedCommand,
+                subSteps: [],
+                lineNumber: i + 1
+            };
+
+            // Check if this is an if block
+            if (parsedCommand.type === 'if') {
+                inIfBlock = true;
+                ifBlockStep = currentStep;
+            } else {
+                inIfBlock = false;
+            }
+
+            algorithm.steps.push(step);
+            algorithm.maxStep = Math.max(algorithm.maxStep, currentStep);
+            stepNumber++;
+        }
+
+        // Validate algorithm structure
+        this.validateAlgorithm(algorithm);
+
+        return algorithm;
+    }
+
+    // Parse Command
+    parseCommand(command, stepNumber) {
+        // Start command
+        if (command === 'start') {
+            return { type: 'start' };
+        }
+
+        // Stop command
+        if (command === 'stop') {
+            return { type: 'stop' };
+        }
+
+        // Print command
+        const printMatch = command.match(/^print\s+(.+)$/);
+        if (printMatch) {
+            return { type: 'print', expression: printMatch[1] };
+        }
+
+        // Read command
+        const readMatch = command.match(/^read\s+(\w+)$/);
+        if (readMatch) {
+            const variable = readMatch[1];
+            this.validateVariableName(variable);
+            return { type: 'read', variable: variable };
+        }
+
+        // Goto command
+        const gotoMatch = command.match(/^goto\s+step-(\d+)$/);
+        if (gotoMatch) {
+            return { type: 'goto', targetStep: parseInt(gotoMatch[1]) };
+        }
+
+        // If command
+        const ifMatch = command.match(/^if\s*\((.+)\):\s*$/);
+        if (ifMatch) {
+            return { type: 'if', condition: ifMatch[1] };
+        }
+
+        // Assignment command
+        const assignMatch = command.match(/^(\w+)\s*=\s*(.+)$/);
+        if (assignMatch) {
+            const variable = assignMatch[1];
+            this.validateVariableName(variable);
+            return { type: 'assign', variable: variable, expression: assignMatch[2] };
+        }
+
+        throw new Error(`Unknown command: ${command}`);
+    }
+
+    // Validate Variable Name
+    validateVariableName(name) {
+        // Must be PascalCase
+        if (!/^[A-Z][a-zA-Z0-9]*$/.test(name)) {
+            throw new Error(`Variable name "${name}" must be PascalCase (start with uppercase letter)`);
+        }
+
+        // Maximum 42 characters
+        if (name.length > 42) {
+            throw new Error(`Variable name "${name}" exceeds maximum length of 42 characters`);
+        }
+    }
+
+    // Validate Algorithm
+    validateAlgorithm(algorithm) {
+        if (algorithm.steps.length === 0) {
+            throw new Error('Algorithm cannot be empty');
+        }
+
+        // First step must be start
+        if (algorithm.steps[0].command.type !== 'start') {
+            throw new Error('First step must be "start"');
+        }
+
+        // Last step must be stop
+        if (algorithm.steps[algorithm.steps.length - 1].command.type !== 'stop') {
+            throw new Error('Last step must be "stop"');
+        }
+
+        // Check for maximum 6 variables
+        const variableNames = new Set();
+        for (const step of algorithm.steps) {
+            if (step.command.type === 'read') {
+                variableNames.add(step.command.variable);
+            }
+            if (step.command.type === 'assign') {
+                variableNames.add(step.command.variable);
+            }
+        }
+
+        if (variableNames.size > 6) {
+            throw new Error('Algorithm cannot use more than 6 variables');
+        }
+    }
+
+    // Initialize Execution
+    initializeExecution() {
+        this.executionState = {
+            currentStepIndex: 0,
+            currentSubStepIndex: 0,
+            variables: new Map(),
+            output: [],
+            isPaused: false,
+            waitingForInput: false,
+            inputVariable: null,
+            traceData: []
+        };
         
-        const trace = [];
-        let output = '';
-        
-        // Mock execution with trace steps
-        trace.push({
-            step: 1,
-            line: 1,
-            variables: 'arr = [64, 34, 25, 12, 22, 11, 90]',
-            output: '',
-            description: 'Initialize input array'
-        });
+        this.currentStep = 0;
+        this.variables.clear();
+        this.output = [];
+    }
 
-        trace.push({
-            step: 2,
-            line: 3,
-            variables: 'n = 7',
-            output: '',
-            description: 'Get array length'
-        });
+    // Show Execution Screen
+    showExecutionScreen() {
+        document.getElementById('inputScreen').classList.add('hidden');
+        document.getElementById('executionScreen').classList.remove('hidden');
+    }
 
-        trace.push({
-            step: 3,
-            line: 4,
-            variables: 'i = 0, n = 7',
-            output: '',
-            description: 'Start outer loop'
-        });
+    // Return to Input Screen
+    returnToInput() {
+        document.getElementById('executionScreen').classList.add('hidden');
+        document.getElementById('inputScreen').classList.remove('hidden');
+        this.stopAutoPlay();
+    }
 
-        // Simulate bubble sort steps
-        const arr = [64, 34, 25, 12, 22, 11, 90];
-        for (let i = 0; i < arr.length - 1; i++) {
-            for (let j = 0; j < arr.length - i - 1; j++) {
-                if (arr[j] > arr[j + 1]) {
-                    // Swap
-                    let temp = arr[j];
-                    arr[j] = arr[j + 1];
-                    arr[j + 1] = temp;
-                    
-                    trace.push({
-                        step: trace.length + 1,
-                        line: 6,
-                        variables: `arr = [${arr.join(', ')}]`,
-                        output: '',
-                        description: `Swap arr[${j}] and arr[${j + 1}]`
-                    });
+    // Display Algorithm
+    displayAlgorithm() {
+        const codeDisplay = document.getElementById('codeDisplay');
+        let html = '';
+
+        for (let i = 0; i < this.algorithm.steps.length; i++) {
+            const step = this.algorithm.steps[i];
+            const stepClass = i === 0 ? 'code-line current' : 'code-line';
+            
+            html += `<div class="${stepClass}" data-step="${i}">`;
+            html += `step-${step.step}: ${this.formatCommand(step.command)}`;
+            html += `</div>`;
+
+            // Add sub-steps for if blocks
+            if (step.subSteps.length > 0) {
+                for (let j = 0; j < step.subSteps.length; j++) {
+                    const subStep = step.subSteps[j];
+                    const subStepClass = i === 0 && j === 0 ? 'code-line current' : 'code-line';
+                    html += `<div class="${subStepClass}" data-step="${i}" data-substep="${j}">`;
+                    html += `          ${subStep.command}`;
+                    html += `</div>`;
                 }
             }
         }
 
-        output = `Sorted array: [${arr.join(', ')}]`;
-        
-        trace.push({
-            step: trace.length + 1,
-            line: 18,
-            variables: `sortedArray = [${arr.join(', ')}]`,
-            output: output,
-            description: 'Return sorted array'
-        });
-
-        return { output, trace };
+        codeDisplay.innerHTML = html;
     }
 
-    updateTraceTable(traceData) {
-        const tbody = document.getElementById('traceTableBody');
-        tbody.innerHTML = '';
+    // Format Command for Display
+    formatCommand(command) {
+        switch (command.type) {
+            case 'start':
+                return 'start';
+            case 'stop':
+                return 'stop';
+            case 'print':
+                return `print ${command.expression}`;
+            case 'read':
+                return `read ${command.variable}`;
+            case 'goto':
+                return `goto step-${command.targetStep}`;
+            case 'if':
+                return `if (${command.condition}):`;
+            case 'assign':
+                return `${command.variable} = ${command.expression}`;
+            default:
+                return 'unknown';
+        }
+    }
 
-        traceData.forEach((step, index) => {
-            const row = document.createElement('tr');
-            row.innerHTML = `
-                <td>${step.step}</td>
-                <td>${step.line}</td>
-                <td><code>${step.variables}</code></td>
-                <td>${step.output || '-'}</td>
-                <td>${step.description}</td>
-            `;
-            
-            if (index === 0) {
-                row.classList.add('current-step');
+    // Initialize Trace Table
+    initializeTraceTable() {
+        const traceHeader = document.getElementById('traceHeader');
+        const traceTableBody = document.getElementById('traceTableBody');
+        
+        // Get all variable names
+        const variableNames = new Set();
+        for (const step of this.algorithm.steps) {
+            if (step.command.type === 'read') {
+                variableNames.add(step.command.variable);
             }
+            if (step.command.type === 'assign') {
+                variableNames.add(step.command.variable);
+            }
+        }
+
+        // Build header
+        let headerHtml = '<th>Step</th>';
+        for (const variable of variableNames) {
+            headerHtml += `<th>${variable}</th>`;
+        }
+        headerHtml += '<th>Output</th>';
+        traceHeader.innerHTML = headerHtml;
+
+        // Clear body
+        traceTableBody.innerHTML = '';
+    }
+
+    // Execute Step
+    executeStep() {
+        if (this.executionState.currentStepIndex >= this.algorithm.steps.length) {
+            this.executionComplete();
+            return;
+        }
+
+        const step = this.algorithm.steps[this.executionState.currentStepIndex];
+        const command = step.command;
+
+        // Update current line highlighting
+        this.updateCurrentLine(this.executionState.currentStepIndex, this.executionState.currentSubStepIndex);
+
+        // Execute command
+        try {
+            const result = this.executeCommand(command);
             
-            tbody.appendChild(row);
+            // Update trace table
+            this.updateTraceTable(step, result);
+            
+            // Update console output
+            if (result.output) {
+                this.updateConsoleOutput(result.output);
+            }
+
+            // Move to next step
+            this.moveToNextStep();
+
+        } catch (error) {
+            this.showError(error.message);
+        }
+    }
+
+    // Execute Command
+    executeCommand(command) {
+        const result = {
+            variables: new Map(this.executionState.variables),
+            output: null
+        };
+
+        switch (command.type) {
+            case 'start':
+                // Initialize variables
+                break;
+
+            case 'stop':
+                // Execution complete
+                break;
+
+            case 'print':
+                const printValue = this.evaluateExpression(command.expression);
+                result.output = printValue.toString();
+                this.executionState.output.push(result.output);
+                break;
+
+            case 'read':
+                // Pause execution and wait for input
+                this.executionState.isPaused = true;
+                this.executionState.waitingForInput = true;
+                this.executionState.inputVariable = command.variable;
+                this.showInputField(command.variable);
+                return result;
+
+            case 'goto':
+                // Jump to target step
+                const targetIndex = this.findStepIndex(command.targetStep);
+                if (targetIndex === -1) {
+                    throw new Error(`Cannot goto step-${command.targetStep}: step does not exist`);
+                }
+                this.executionState.currentStepIndex = targetIndex - 1; // -1 because we increment after
+                break;
+
+            case 'if':
+                // Evaluate condition
+                const conditionValue = this.evaluateExpression(command.condition);
+                if (conditionValue !== 0 && conditionValue !== false && conditionValue !== '') {
+                    // Condition is true, execute sub-steps
+                    // Sub-steps will be handled in the main execution loop
+                }
+                break;
+
+            case 'assign':
+                const assignValue = this.evaluateExpression(command.expression);
+                this.executionState.variables.set(command.variable, assignValue);
+                result.variables.set(command.variable, assignValue);
+                break;
+        }
+
+        return result;
+    }
+
+    // Evaluate Expression
+    evaluateExpression(expression) {
+        // Simple expression evaluator
+        // Replace variables with their values
+        let evalExpression = expression;
+        
+        // Find and replace variables
+        for (const [variable, value] of this.executionState.variables) {
+            const regex = new RegExp(`\\b${variable}\\b`, 'g');
+            evalExpression = evalExpression.replace(regex, value);
+        }
+
+        // Handle string literals
+        const stringMatches = evalExpression.match(/"([^"]*)"/g);
+        if (stringMatches) {
+            for (const match of stringMatches) {
+                const stringValue = match.slice(1, -1); // Remove quotes
+                evalExpression = evalExpression.replace(match, `"${stringValue}"`);
+            }
+        }
+
+        try {
+            // Use Function constructor for safe evaluation
+            const result = new Function('return ' + evalExpression)();
+            return result;
+        } catch (error) {
+            throw new Error(`Invalid expression: ${expression}`);
+        }
+    }
+
+    // Find Step Index
+    findStepIndex(stepNumber) {
+        for (let i = 0; i < this.algorithm.steps.length; i++) {
+            if (this.algorithm.steps[i].step === stepNumber) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    // Update Current Line Highlighting
+    updateCurrentLine(stepIndex, subStepIndex = 0) {
+        // Remove all current highlighting
+        document.querySelectorAll('.code-line').forEach(line => {
+            line.classList.remove('current');
         });
 
-        this.traceData = traceData;
+        // Add highlighting to current line
+        const currentLine = document.querySelector(`[data-step="${stepIndex}"][data-substep="${subStepIndex}"]`);
+        if (currentLine) {
+            currentLine.classList.add('current');
+        } else {
+            const stepLine = document.querySelector(`[data-step="${stepIndex}"]:not([data-substep])`);
+            if (stepLine) {
+                stepLine.classList.add('current');
+            }
+        }
+
+        // Update step display
+        const step = this.algorithm.steps[stepIndex];
+        const stepLabel = subStepIndex > 0 ? `${step.step}${String.fromCharCode(96 + subStepIndex)}` : step.step.toString();
+        document.getElementById('currentStepDisplay').textContent = `Step: ${stepLabel}`;
+    }
+
+    // Update Trace Table
+    updateTraceTable(step, result) {
+        const traceTableBody = document.getElementById('traceTableBody');
+        
+        // Create row
+        const row = document.createElement('tr');
+        
+        // Step column
+        const stepLabel = this.executionState.currentSubStepIndex > 0 ? 
+            `${step.step}${String.fromCharCode(96 + this.executionState.currentSubStepIndex)}` : 
+            step.step.toString();
+        row.innerHTML = `<td>${stepLabel}</td>`;
+
+        // Variable columns
+        const variableNames = Array.from(this.executionState.variables.keys());
+        for (const variable of variableNames) {
+            const value = this.executionState.variables.get(variable) || '';
+            row.innerHTML += `<td>${value}</td>`;
+        }
+
+        // Output column
+        row.innerHTML += `<td>${result.output || ''}</td>`;
+
+        traceTableBody.appendChild(row);
+
+        // Auto-scroll to bottom
+        const wrapper = document.querySelector('.trace-table-wrapper');
+        wrapper.scrollTop = wrapper.scrollHeight;
+    }
+
+    // Update Console Output
+    updateConsoleOutput(output) {
+        const consoleDisplay = document.getElementById('consoleOutput');
+        
+        // Convert spaces to dots for visualization
+        const visualOutput = output.replace(/ /g, '<span class="space-dot">·</span>');
+        
+        const line = document.createElement('div');
+        line.className = 'console-line';
+        line.innerHTML = visualOutput;
+        
+        consoleDisplay.appendChild(line);
+
+        // Auto-scroll to bottom
+        consoleDisplay.scrollTop = consoleDisplay.scrollHeight;
+    }
+
+    // Show Input Field
+    showInputField(variableName) {
+        document.getElementById('variableName').textContent = variableName;
+        document.getElementById('inputFieldContainer').classList.remove('hidden');
+        document.getElementById('variableInput').value = '';
+        document.getElementById('variableInput').focus();
+    }
+
+    // Hide Input Field
+    hideInputField() {
+        document.getElementById('inputFieldContainer').classList.add('hidden');
+    }
+
+    // Submit Variable Input
+    submitVariableInput() {
+        const input = document.getElementById('variableInput').value;
+        const variable = this.executionState.inputVariable;
+
+        if (input.trim() === '') {
+            return;
+        }
+
+        // Store the input value
+        let value = input.trim();
+        
+        // Try to parse as number
+        if (!isNaN(value) && value !== '') {
+            value = parseFloat(value);
+        }
+
+        this.executionState.variables.set(variable, value);
+        this.executionState.isPaused = false;
+        this.executionState.waitingForInput = false;
+        this.executionState.inputVariable = null;
+
+        this.hideInputField();
+
+        // Continue execution
+        this.moveToNextStep();
+        this.executeStep();
+    }
+
+    // Move to Next Step
+    moveToNextStep() {
+        const currentStep = this.algorithm.steps[this.executionState.currentStepIndex];
+        
+        // Check if we're in an if block with sub-steps
+        if (currentStep.command.type === 'if' && currentStep.subSteps.length > 0) {
+            if (this.executionState.currentSubStepIndex < currentStep.subSteps.length) {
+                // Execute next sub-step
+                const subStep = currentStep.subSteps[this.executionState.currentSubStepIndex];
+                try {
+                    const subCommand = this.parseCommand(subStep.command, currentStep.step);
+                    const result = this.executeCommand(subCommand);
+                    this.updateTraceTable(currentStep, result);
+                    if (result.output) {
+                        this.updateConsoleOutput(result.output);
+                    }
+                    this.executionState.currentSubStepIndex++;
+                    this.updateCurrentLine(this.executionState.currentStepIndex, this.executionState.currentSubStepIndex);
+                } catch (error) {
+                    this.showError(error.message);
+                }
+                return;
+            } else {
+                // Finished sub-steps, move to next step
+                this.executionState.currentSubStepIndex = 0;
+                this.executionState.currentStepIndex++;
+            }
+        } else {
+            // Move to next step
+            this.executionState.currentStepIndex++;
+        }
+
+        this.currentStep++;
+    }
+
+    // Execution Complete
+    executionComplete() {
+        this.stopAutoPlay();
+        this.updateCurrentLine(-1); // Remove highlighting
+        document.getElementById('currentStepDisplay').textContent = 'Execution Complete';
     }
 
     // Playback Controls
-    enablePlaybackControls() {
-        document.querySelectorAll('.playback-controls button').forEach(btn => {
-            btn.disabled = false;
-        });
-    }
-
-    restartTracing() {
-        this.currentStep = 0;
-        this.highlightCurrentStep();
+    restartExecution() {
         this.stopAutoPlay();
+        this.initializeExecution();
+        this.displayAlgorithm();
+        this.initializeTraceTable();
+        document.getElementById('consoleOutput').innerHTML = '<div class="console-line">Output will appear here...</div>';
+        this.executeStep();
     }
 
     previousStep() {
-        if (this.currentStep > 0) {
-            this.currentStep--;
-            this.highlightCurrentStep();
-        }
+        // Implementation for step backward
+        // This would require storing execution history
+        console.log('Previous step - not implemented yet');
     }
 
     nextStep() {
-        if (this.currentStep < this.traceData.length - 1) {
-            this.currentStep++;
-            this.highlightCurrentStep();
+        if (this.executionState.isPaused) {
+            return; // Waiting for input
         }
+        
+        this.stopAutoPlay();
+        this.executeStep();
     }
 
     toggleAutoPlay() {
@@ -498,15 +971,15 @@ console.log("Sorted array:", sortedArray);`);
         this.isPlaying = true;
         document.getElementById('playBtn').textContent = '⏸️ Pause';
         
-        const speed = 11 - document.getElementById('speedSlider').value; // Invert for intuitive control
+        const speed = 11 - document.getElementById('speedSlider').value;
         
         this.playInterval = setInterval(() => {
-            if (this.currentStep < this.traceData.length - 1) {
+            if (this.executionState.currentStepIndex < this.algorithm.steps.length && !this.executionState.isPaused) {
                 this.nextStep();
             } else {
                 this.stopAutoPlay();
             }
-        }, speed * 200);
+        }, speed * 500);
     }
 
     stopAutoPlay() {
@@ -519,273 +992,204 @@ console.log("Sorted array:", sortedArray);`);
         }
     }
 
-    highlightCurrentStep() {
-        const rows = document.querySelectorAll('#traceTableBody tr');
-        rows.forEach((row, index) => {
-            row.classList.toggle('current-step', index === this.currentStep);
-        });
-        
-        // Scroll to current step
-        if (rows[this.currentStep]) {
-            rows[this.currentStep].scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+    // Clear Output
+    clearOutput() {
+        document.getElementById('consoleOutput').innerHTML = '<div class="console-line">Output will appear here...</div>';
     }
 
-    // Algorithm Management
-    saveAlgorithm() {
-        if (!this.currentUser) {
-            alert('Please login to save algorithms');
-            return;
-        }
-
-        const algorithm = {
-            id: Date.now(),
-            name: prompt('Enter algorithm name:') || 'Untitled Algorithm',
-            code: this.codeEditor.getValue(),
-            language: document.getElementById('languageSelect').value,
-            input: document.getElementById('inputTextarea').value,
-            userId: this.currentUser.id,
-            createdAt: new Date().toISOString()
-        };
-
-        this.savedAlgorithms.push(algorithm);
-        localStorage.setItem('savedAlgorithms', JSON.stringify(this.savedAlgorithms));
-        
-        alert('Algorithm saved successfully!');
+    // Error Handling
+    showError(message) {
+        document.getElementById('errorMessage').textContent = message;
+        document.getElementById('errorContainer').classList.remove('hidden');
     }
 
-    loadAlgorithm() {
-        if (this.savedAlgorithms.length === 0) {
-            alert('No saved algorithms found');
-            return;
-        }
-
-        const algorithmNames = this.savedAlgorithms.map((alg, index) => 
-            `${index + 1}. ${alg.name} (${alg.language})`
-        ).join('\n');
-
-        const selection = prompt(`Select algorithm to load:\n${algorithmNames}\n\nEnter number:`);
-        
-        if (selection && !isNaN(selection)) {
-            const index = parseInt(selection) - 1;
-            if (index >= 0 && index < this.savedAlgorithms.length) {
-                const algorithm = this.savedAlgorithms[index];
-                this.codeEditor.setValue(algorithm.code);
-                document.getElementById('languageSelect').value = algorithm.language;
-                document.getElementById('inputTextarea').value = algorithm.input || '';
-                this.changeLanguage(algorithm.language);
-            }
-        }
-    }
-
-    shareAlgorithm() {
-        const code = this.codeEditor.getValue();
-        const shareUrl = `${window.location.origin}#shared=${btoa(code)}`;
-        
-        // Copy to clipboard
-        navigator.clipboard.writeText(shareUrl).then(() => {
-            alert('Share link copied to clipboard!');
-        });
-    }
-
-    showSavedAlgorithms() {
-        if (this.savedAlgorithms.length === 0) {
-            alert('No saved algorithms found');
-            return;
-        }
-
-        const algorithmsList = this.savedAlgorithms.map(alg => 
-            `<div class="saved-algorithm-item">
-                <h4>${alg.name}</h4>
-                <p>Language: ${alg.language}</p>
-                <p>Created: ${new Date(alg.createdAt).toLocaleDateString()}</p>
-                <button onclick="tracer.loadAlgorithmById(${alg.id})">Load</button>
-            </div>`
-        ).join('');
-
-        // Create modal or show in current section
-        alert('Saved algorithms feature - would show a modal with saved algorithms');
-    }
-
-    loadAlgorithmById(id) {
-        const algorithm = this.savedAlgorithms.find(alg => alg.id === id);
-        if (algorithm) {
-            this.codeEditor.setValue(algorithm.code);
-            document.getElementById('languageSelect').value = algorithm.language;
-            document.getElementById('inputTextarea').value = algorithm.input || '';
-            this.changeLanguage(algorithm.language);
-            this.showSection('tracer');
-        }
+    hideError() {
+        document.getElementById('errorContainer').classList.add('hidden');
     }
 
     // Learning Management
     selectLearningTopic(topic) {
         // Update active state
-        document.querySelectorAll('.topic-item').forEach(item => {
+        document.querySelectorAll('.command-item').forEach(item => {
             item.classList.remove('active');
         });
-        document.querySelector(`[data-topic="${topic}"]`).classList.add('active');
+        document.querySelector(`[data-command="${topic}"]`).classList.add('active');
 
         // Update content based on topic
         const contentArea = document.getElementById('learningContentArea');
-        const topicContent = this.getTopicContent(topic);
+        const topicContent = this.getLearningTopicContent(topic);
         
-        contentArea.innerHTML = `
-            <h3>${topicContent.title}</h3>
-            <div class="learning-content-text">
-                ${topicContent.content}
-            </div>
-            <div class="learning-rules">
-                <h4>Key Rules to Remember:</h4>
-                <ul>
-                    ${topicContent.rules.map(rule => `<li>${rule}</li>`).join('')}
-                </ul>
-            </div>
-        `;
+        contentArea.innerHTML = topicContent;
     }
 
-    getTopicContent(topic) {
+    getLearningTopicContent(topic) {
         const topics = {
-            basics: {
-                title: 'Programming Basics',
-                content: `
-                    <h4>Variables and Data Types</h4>
-                    <p>Variables are containers for storing data values. In programming, you need to declare the type of data you'll be working with.</p>
+            basics: `
+                <h3>Basic Structure</h3>
+                <div class="learning-content-text">
+                    <h4>Algorithm Syntax</h4>
+                    <p>Algorithms must follow strict structure rules:</p>
                     
-                    <h4>Control Structures</h4>
-                    <p>Control structures determine the flow of execution in your program. This includes conditional statements (if/else) and loops (for, while).</p>
+                    <div class="code-example">
+                        <pre><code>step-1: start
+step-2: [your algorithm commands]
+step-99: stop</code></pre>
+                    </div>
+
+                    <h4>Required Elements</h4>
+                    <ul>
+                        <li><strong>start</strong> - Must be the first command (step-1)</li>
+                        <li><strong>stop</strong> - Must be the last command</li>
+                        <li><strong>Sequential steps</strong> - Steps must be numbered sequentially</li>
+                        <li><strong>No blank lines</strong> - Every line must contain a valid command</li>
+                    </ul>
+
+                    <h4>Step Numbering Rules</h4>
+                    <ul>
+                        <li>Use format: <code>step-N:</code> where N is 1-99</li>
+                        <li>Steps must be sequential (no gaps)</li>
+                        <li>Maximum 99 steps per algorithm</li>
+                    </ul>
+                </div>
+            `,
+            variables: `
+                <h3>Variables</h3>
+                <div class="learning-content-text">
+                    <h4>Variable Rules</h4>
+                    <ul>
+                        <li>Variable names must be <strong>PascalCase</strong> (start with uppercase letter)</li>
+                        <li>Maximum <strong>42 characters</strong> per variable name</li>
+                        <li>Maximum <strong>6 variables</strong> per algorithm</li>
+                        <li>Supports integers and strings</li>
+                    </ul>
+
+                    <h4>Variable Assignment</h4>
+                    <div class="code-example">
+                        <pre><code>step-2: Number = 10
+step-3: Name = "Alice"
+step-4: Result = Number + 5</code></pre>
+                    </div>
+
+                    <h4>Valid Variable Names</h4>
+                    <div class="code-example">
+                        <pre><code>✅ MyVariable
+✅ Number
+✅ UserName
+✅ Count123
+
+❌ myVariable (starts with lowercase)
+❌ variable-name (contains hyphen)
+❌ 123Number (starts with number)</code></pre>
+                    </div>
+                </div>
+            `,
+            input: `
+                <h3>Input/Output</h3>
+                <div class="learning-content-text">
+                    <h4>Input Command</h4>
+                    <p>The <code>read</code> command pauses execution and waits for user input:</p>
                     
-                    <h4>Functions</h4>
-                    <p>Functions are reusable blocks of code that perform specific tasks. They help organize code and make it more modular.</p>
-                `,
-                rules: [
-                    'Always initialize variables before use',
-                    'Use meaningful variable names',
-                    'Break complex problems into smaller functions',
-                    'Test your code with different inputs',
-                    'Handle edge cases and errors'
-                ]
-            },
-            datastructures: {
-                title: 'Data Structures',
-                content: `
-                    <h4>Arrays</h4>
-                    <p>Arrays are collections of elements of the same type stored in contiguous memory locations.</p>
+                    <div class="code-example">
+                        <pre><code>step-2: read Number
+step-3: read Name</code></pre>
+                    </div>
+
+                    <h4>Output Command</h4>
+                    <p>The <code>print</code> command displays output to the console:</p>
                     
-                    <h4>Linked Lists</h4>
-                    <p>Linked lists are linear data structures where elements are not stored in contiguous memory locations.</p>
+                    <div class="code-example">
+                        <pre><code>step-4: print "Hello World"
+step-5: print Number
+step-6: print "Result: " + Number</code></pre>
+                    </div>
+
+                    <h4>String Literals</h4>
+                    <ul>
+                        <li>Use double quotes for string literals</li>
+                        <li>Support escape sequences: <code>\\n</code> (newline), <code>\\"</code> (quote)</li>
+                        <li>String concatenation with <code>+</code> operator</li>
+                    </ul>
+                </div>
+            `,
+            control: `
+                <h3>Control Flow</h3>
+                <div class="learning-content-text">
+                    <h4>If Statements</h4>
+                    <p>Conditional logic with indented blocks:</p>
                     
-                    <h4>Stacks and Queues</h4>
-                    <p>Stacks follow LIFO (Last In First Out) principle, while queues follow FIFO (First In First Out) principle.</p>
-                `,
-                rules: [
-                    'Choose the right data structure for your problem',
-                    'Consider time and space complexity',
-                    'Understand the trade-offs between different structures',
-                    'Practice implementing data structures from scratch',
-                    'Learn when to use built-in vs custom structures'
-                ]
-            },
-            sorting: {
-                title: 'Sorting Algorithms',
-                content: `
-                    <h4>Bubble Sort</h4>
-                    <p>Simple sorting algorithm that repeatedly steps through the list, compares adjacent elements and swaps them if they are in wrong order.</p>
+                    <div class="code-example">
+                        <pre><code>step-5: if (Number > 0):
+          print "Positive"
+step-6: if (Number == 0):
+          print "Zero"</code></pre>
+                    </div>
+
+                    <h4>Indentation Rules</h4>
+                    <ul>
+                        <li>Step 1-9: <strong>10 spaces</strong> indentation</li>
+                        <li>Step 10-99: <strong>11 spaces</strong> indentation</li>
+                        <li>Only single-level nesting allowed</li>
+                        <li>No tabs allowed - use spaces only</li>
+                    </ul>
+
+                    <h4>Goto Statement</h4>
+                    <p>Unconditional jump to a specific step:</p>
                     
-                    <h4>Quick Sort</h4>
-                    <p>Efficient sorting algorithm that uses divide-and-conquer strategy to sort elements.</p>
-                    
-                    <h4>Merge Sort</h4>
-                    <p>Divide-and-conquer algorithm that divides the array into two halves, sorts them and then merges them.</p>
-                `,
-                rules: [
-                    'Understand the time complexity of each algorithm',
-                    'Know the best and worst case scenarios',
-                    'Consider stability requirements',
-                    'Practice implementing sorting algorithms',
-                    'Learn about hybrid sorting approaches'
-                ]
-            },
-            searching: {
-                title: 'Searching Algorithms',
-                content: `
-                    <h4>Linear Search</h4>
-                    <p>Sequential search algorithm that checks every element until the target is found.</p>
-                    
-                    <h4>Binary Search</h4>
-                    <p>Efficient search algorithm that works on sorted arrays by repeatedly dividing the search interval in half.</p>
-                    
-                    <h4>Hash Table Search</h4>
-                    <p>Uses hash functions to map keys to array indices for constant-time lookups.</p>
-                `,
-                rules: [
-                    'Binary search requires sorted data',
-                    'Consider the trade-off between preprocessing and search time',
-                    'Hash tables provide O(1) average case lookup',
-                    'Understand collision resolution techniques',
-                    'Choose the right search algorithm for your data'
-                ]
-            },
-            recursion: {
-                title: 'Recursion',
-                content: `
-                    <h4>Understanding Recursion</h4>
-                    <p>Recursion is a technique where a function calls itself to solve smaller instances of the same problem.</p>
-                    
-                    <h4>Base Cases</h4>
-                    <p>Every recursive function must have a base case to prevent infinite recursion.</p>
-                    
-                    <h4>Recursive Cases</h4>
-                    <p>The recursive case breaks down the problem into smaller subproblems.</p>
-                `,
-                rules: [
-                    'Always have a base case',
-                    'Ensure progress toward the base case',
-                    'Understand the call stack',
-                    'Consider stack overflow for deep recursion',
-                    'Sometimes iteration is more efficient'
-                ]
-            },
-            dynamic: {
-                title: 'Dynamic Programming',
-                content: `
-                    <h4>Overlapping Subproblems</h4>
-                    <p>DP solves problems by breaking them into subproblems and storing results to avoid recomputation.</p>
-                    
-                    <h4>Optimal Substructure</h4>
-                    <p>The optimal solution can be constructed from optimal solutions of subproblems.</p>
-                    
-                    <h4>Memoization vs Tabulation</h4>
-                    <p>Top-down approach uses memoization, bottom-up uses tabulation.</p>
-                `,
-                rules: [
-                    'Identify overlapping subproblems',
-                    'Define the state and recurrence relation',
-                    'Choose between memoization and tabulation',
-                    'Analyze time and space complexity',
-                    'Practice with classic DP problems'
-                ]
-            },
-            graph: {
-                title: 'Graph Algorithms',
-                content: `
-                    <h4>Graph Representations</h4>
-                    <p>Graphs can be represented using adjacency matrices or adjacency lists.</p>
-                    
-                    <h4>Depth-First Search (DFS)</h4>
-                    <p>Explores as far as possible along each branch before backtracking.</p>
-                    
-                    <h4>Breadth-First Search (BFS)</h4>
-                    <p>Explores all neighbors at the present depth before moving to the next level.</p>
-                `,
-                rules: [
-                    'Choose the right graph representation',
-                    'Understand the difference between DFS and BFS',
-                    'Know when to use weighted vs unweighted graphs',
-                    'Learn about shortest path algorithms',
-                    'Practice with graph traversal problems'
-                ]
-            }
+                    <div class="code-example">
+                        <pre><code>step-7: goto step-2
+step-8: print "This will be skipped"</code></pre>
+                    </div>
+
+                    <h4>Comparison Operators</h4>
+                    <ul>
+                        <li><code>==</code> - Equal to</li>
+                        <li><code>!=</code> - Not equal to</li>
+                        <li><code>&lt;</code> - Less than</li>
+                        <li><code>&lt;=</code> - Less than or equal to</li>
+                        <li><code>&gt;</code> - Greater than</li>
+                        <li><code>&gt;=</code> - Greater than or equal to</li>
+                    </ul>
+                </div>
+            `,
+            examples: `
+                <h3>Example Algorithms</h3>
+                <div class="learning-content-text">
+                    <h4>Example 1: Simple Addition</h4>
+                    <div class="code-example">
+                        <pre><code>step-1: start
+step-2: read Number1
+step-3: read Number2
+step-4: Sum = Number1 + Number2
+step-5: print "Sum: " + Sum
+step-6: stop</code></pre>
+                    </div>
+
+                    <h4>Example 2: Number Sign Check</h4>
+                    <div class="code-example">
+                        <pre><code>step-1: start
+step-2: read Number
+step-3: if (Number > 0):
+          print "Positive"
+step-4: if (Number < 0):
+          print "Negative"
+step-5: if (Number == 0):
+          print "Zero"
+step-6: stop</code></pre>
+                    </div>
+
+                    <h4>Example 3: Simple Counter</h4>
+                    <div class="code-example">
+                        <pre><code>step-1: start
+step-2: Count = 0
+step-3: if (Count < 5):
+          print Count
+          Count = Count + 1
+          goto step-3
+step-4: print "Done"
+step-5: stop</code></pre>
+                    </div>
+                </div>
+            `
         };
 
         return topics[topic] || topics.basics;
@@ -801,128 +1205,227 @@ console.log("Sorted array:", sortedArray);`);
 
         // Get challenge details
         const title = challengeElement.querySelector('h4').textContent;
-        const difficulty = challengeElement.querySelector('.difficulty').textContent;
+        const description = challengeElement.querySelector('p').textContent;
 
         // Update practice area
         const practiceArea = document.getElementById('practiceArea');
         practiceArea.innerHTML = `
             <h3>${title}</h3>
             <div class="challenge-info">
-                <span class="difficulty ${difficulty.toLowerCase()}">${difficulty}</span>
-                <p>Complete this challenge in the code editor below.</p>
+                <p>${description}</p>
+                <button class="btn btn-primary" onclick="tracer.startChallenge('${title}')">Start Challenge</button>
             </div>
-            <div class="practice-editor">
-                <div class="code-editor" id="practiceCodeEditor"></div>
-            </div>
-            <div class="practice-controls">
-                <button class="btn btn-primary" onclick="tracer.runPracticeTest()">Run Test</button>
-                <button class="btn btn-secondary" onclick="tracer.showHint()">Show Hint</button>
-                <button class="btn btn-secondary" onclick="tracer.viewSolution()">View Solution</button>
-            </div>
-            <div class="practice-output" id="practiceOutput">
-                <p>Test results will appear here...</p>
+            <div class="challenge-instructions">
+                <h4>Instructions:</h4>
+                <div id="challengeInstructions">
+                    <!-- Instructions will be loaded here -->
+                </div>
             </div>
         `;
 
-        // Initialize practice editor
-        this.initializePracticeEditor(title);
+        // Load challenge instructions
+        this.loadChallengeInstructions(title);
     }
 
-    initializePracticeEditor(challengeTitle) {
-        const practiceEditorElement = document.getElementById('practiceCodeEditor');
-        if (practiceEditorElement) {
-            this.practiceEditor = CodeMirror(practiceEditorElement, {
-                mode: 'javascript',
-                theme: 'default',
-                lineNumbers: true,
-                autoCloseBrackets: true,
-                matchBrackets: true,
-                indentUnit: 4,
-                tabSize: 4,
-                lineWrapping: true
-            });
+    loadChallengeInstructions(title) {
+        const instructions = {
+            'Simple Addition': `
+                <p>Create an algorithm that reads two numbers and prints their sum.</p>
+                <h5>Requirements:</h5>
+                <ul>
+                    <li>Read two numbers from user input</li>
+                    <li>Calculate the sum</li>
+                    <li>Print the result</li>
+                </ul>
+                <h5>Hint:</h5>
+                <p>Use the <code>read</code> command to get input and <code>+</code> operator for addition.</p>
+            `,
+            'Number Sign': `
+                <p>Create an algorithm that determines if a number is positive, negative, or zero.</p>
+                <h5>Requirements:</h5>
+                <ul>
+                    <li>Read one number from user input</li>
+                    <li>Check if the number is positive, negative, or zero</li>
+                    <li>Print the appropriate message</li>
+                </ul>
+                <h5>Hint:</h5>
+                <p>Use <code>if</code> statements with comparison operators (<code>&gt;</code>, <code>&lt;</code>, <code>==</code>).</p>
+            `,
+            'Factorial Calculator': `
+                <p>Create an algorithm that calculates the factorial of a number using a loop.</p>
+                <h5>Requirements:</h5>
+                <ul>
+                    <li>Read a positive integer from user input</li>
+                    <li>Calculate factorial using multiplication</li>
+                    <li>Print the result</li>
+                </ul>
+                <h5>Hint:</h5>
+                <p>Use a counter variable and <code>goto</code> to create a loop. Factorial of n = n × (n-1) × ... × 1.</p>
+            `,
+            'Prime Number Check': `
+                <p>Create an algorithm that determines if a number is prime.</p>
+                <h5>Requirements:</h5>
+                <ul>
+                    <li>Read a positive integer from user input</li>
+                    <li>Check if it's divisible by any number other than 1 and itself</li>
+                    <li>Print "Prime" or "Not Prime"</li>
+                </ul>
+                <h5>Hint:</h5>
+                <p>Use modulo operator (<code>%</code>) to check divisibility. A number is prime if it's not divisible by 2, 3, 4, ..., n-1.</p>
+            `,
+            'Sorting Algorithm': `
+                <p>Implement bubble sort to sort numbers in ascending order.</p>
+                <h5>Requirements:</h5>
+                <ul>
+                    <li>Read multiple numbers (you can use fixed array for simplicity)</li>
+                    <li>Implement bubble sort algorithm</li>
+                    <li>Print sorted numbers</li>
+                </ul>
+                <h5>Hint:</h5>
+                <p>Bubble sort compares adjacent elements and swaps them if they're in wrong order. Repeat until no swaps needed.</p>
+            `
+        };
 
-            // Set starter code based on challenge
-            const starterCode = this.getStarterCode(challengeTitle);
-            this.practiceEditor.setValue(starterCode);
+        const instructionsDiv = document.getElementById('challengeInstructions');
+        if (instructionsDiv && instructions[title]) {
+            instructionsDiv.innerHTML = instructions[title];
         }
     }
 
-    getStarterCode(challengeTitle) {
-        const starterCodes = {
-            'Array Sum': `// Write a function that returns the sum of all elements in an array
-function arraySum(arr) {
-    // Your code here
-    
-}
-
-// Test cases
-console.log(arraySum([1, 2, 3, 4, 5])); // Should return 15
-console.log(arraySum([10, -5, 8])); // Should return 13`,
-            'Binary Search': `// Implement binary search algorithm
-function binarySearch(arr, target) {
-    // Your code here
-    
-}
-
-// Test cases
-console.log(binarySearch([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5)); // Should return 4
-console.log(binarySearch([1, 3, 5, 7, 9], 6)); // Should return -1`,
-            'Quick Sort': `// Implement quick sort algorithm
-function quickSort(arr) {
-    // Your code here
-    
-}
-
-// Test cases
-console.log(quickSort([64, 34, 25, 12, 22, 11, 90])); // Should return sorted array
-console.log(quickSort([5, 2, 8, 1, 9])); // Should return [1, 2, 5, 8, 9]`
+    startChallenge(title) {
+        // Switch to tracer section with challenge template
+        this.showSection('tracer');
+        
+        // Load challenge template
+        const templates = {
+            'Simple Addition': `step-1: start
+step-2: read Number1
+step-3: read Number2
+step-4: Sum = Number1 + Number2
+step-5: print "Sum: " + Sum
+step-6: stop`,
+            'Number Sign': `step-1: start
+step-2: read Number
+step-3: if (Number > 0):
+          print "Positive"
+step-4: if (Number < 0):
+          print "Negative"
+step-5: if (Number == 0):
+          print "Zero"
+step-6: stop`,
+            'Factorial Calculator': `step-1: start
+step-2: read Number
+step-3: Factorial = 1
+step-4: Count = Number
+step-5: if (Count > 0):
+          Factorial = Factorial * Count
+          Count = Count - 1
+          goto step-5
+step-6: print "Factorial: " + Factorial
+step-7: stop`,
+            'Prime Number Check': `step-1: start
+step-2: read Number
+step-3: if (Number <= 1):
+          print "Not Prime"
+          goto step-8
+step-4: Count = 2
+step-5: if (Count < Number):
+          if (Number % Count == 0):
+            print "Not Prime"
+            goto step-8
+          Count = Count + 1
+          goto step-5
+step-6: print "Prime"
+step-7: stop`,
+            'Sorting Algorithm': `step-1: start
+step-2: // Read numbers (simplified)
+step-3: Array = [5, 2, 8, 1, 9]
+step-4: print "Original: " + Array
+step-5: // Bubble sort implementation
+step-6: stop`
         };
 
-        return starterCodes[challengeTitle] || '// Write your solution here';
+        if (templates[title]) {
+            document.getElementById('algorithmInput').value = templates[title];
+        }
     }
 
-    runPracticeTest() {
-        if (!this.practiceEditor) {
-            alert('Please select a challenge first');
+    // Algorithm Management
+    saveAlgorithm() {
+        if (!this.currentUser) {
+            alert('Please login to save algorithms');
             return;
         }
 
-        const code = this.practiceEditor.getValue();
-        const outputElement = document.getElementById('practiceOutput');
+        const algorithmText = document.getElementById('algorithmInput').value.trim();
+        if (!algorithmText) {
+            alert('Please enter an algorithm to save');
+            return;
+        }
 
-        try {
-            // Create a safe execution environment
-            const result = this.testUserCode(code);
-            outputElement.innerHTML = `
-                <div class="test-results">
-                    <h4>Test Results:</h4>
-                    <div class="test-output">${result}</div>
+        const algorithm = {
+            id: Date.now(),
+            name: prompt('Enter algorithm name:') || 'Untitled Algorithm',
+            code: algorithmText,
+            userId: this.currentUser.id,
+            createdAt: new Date().toISOString()
+        };
+
+        this.savedAlgorithms.push(algorithm);
+        localStorage.setItem('savedAlgorithms', JSON.stringify(this.savedAlgorithms));
+        
+        alert('Algorithm saved successfully!');
+    }
+
+    showSavedAlgorithms() {
+        if (this.savedAlgorithms.length === 0) {
+            alert('No saved algorithms found');
+            return;
+        }
+
+        const algorithmsList = this.savedAlgorithms.map(alg => 
+            `<div class="saved-algorithm-item">
+                <h4>${alg.name}</h4>
+                <p>Created: ${new Date(alg.createdAt).toLocaleDateString()}</p>
+                <button class="btn btn-primary" onclick="tracer.loadAlgorithm(${alg.id})">Load</button>
+                <button class="btn btn-secondary" onclick="tracer.deleteAlgorithm(${alg.id})">Delete</button>
+            </div>`
+        ).join('');
+
+        // Create modal or show in current section
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Saved Algorithms</h3>
+                    <button class="btn-close" onclick="this.closest('.modal').remove()">×</button>
                 </div>
-            `;
-        } catch (error) {
-            outputElement.innerHTML = `
-                <div class="test-error">
-                    <h4>Error:</h4>
-                    <div class="error-message">${error.message}</div>
+                <div class="modal-body">
+                    ${algorithmsList}
                 </div>
-            `;
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+    }
+
+    loadAlgorithm(id) {
+        const algorithm = this.savedAlgorithms.find(alg => alg.id === id);
+        if (algorithm) {
+            document.getElementById('algorithmInput').value = algorithm.code;
+            this.showSection('tracer');
+            // Close modal if open
+            const modal = document.querySelector('.modal');
+            if (modal) modal.remove();
         }
     }
 
-    testUserCode(code) {
-        // Simple test execution (in real app, use proper sandboxing)
-        // This is a simplified version for demonstration
-        return 'Tests completed successfully! (This is a demo - real testing would be implemented)';
-    }
-
-    showHint() {
-        alert('Hint: Think about the problem step by step and break it down into smaller parts.');
-    }
-
-    viewSolution() {
-        if (confirm('Are you sure you want to view the solution? This will end the challenge.')) {
-            alert('Solution feature would show the complete answer with explanation.');
+    deleteAlgorithm(id) {
+        if (confirm('Are you sure you want to delete this algorithm?')) {
+            this.savedAlgorithms = this.savedAlgorithms.filter(alg => alg.id !== id);
+            localStorage.setItem('savedAlgorithms', JSON.stringify(this.savedAlgorithms));
+            this.showSavedAlgorithms(); // Refresh the list
         }
     }
 
@@ -947,69 +1450,72 @@ console.log(quickSort([5, 2, 8, 1, 9])); // Should return [1, 2, 5, 8, 9]`
 // Initialize the application
 const tracer = new AlgorithmTracer();
 
-// Add some CSS for current step highlighting
-const style = document.createElement('style');
-style.textContent = `
-    .current-step {
-        background-color: var(--primary-color) !important;
-        color: white !important;
+// Add modal styles
+const modalStyles = document.createElement('style');
+modalStyles.textContent = `
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
     }
     
-    .test-results {
-        background-color: var(--success-color);
-        color: white;
-        padding: 1rem;
+    .modal-content {
+        background-color: var(--surface-color);
+        border: 1px solid var(--border-color);
         border-radius: var(--radius);
-        margin-top: 1rem;
+        padding: 2rem;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: var(--shadow-lg);
     }
     
-    .test-error {
-        background-color: var(--error-color);
-        color: white;
-        padding: 1rem;
-        border-radius: var(--radius);
-        margin-top: 1rem;
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .modal-header h3 {
+        color: var(--text-color);
+        margin: 0;
+    }
+    
+    .modal-body {
+        color: var(--text-color);
     }
     
     .saved-algorithm-item {
-        background-color: var(--surface-color);
+        background-color: var(--background-color);
         border: 1px solid var(--border-color);
         border-radius: var(--radius);
         padding: 1rem;
         margin-bottom: 1rem;
     }
     
-    .practice-editor {
-        margin: 1rem 0;
+    .saved-algorithm-item h4 {
+        color: var(--text-color);
+        margin-bottom: 0.5rem;
     }
     
-    .practice-editor .CodeMirror {
-        height: 300px;
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius);
+    .saved-algorithm-item p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
     }
     
-    .practice-controls {
-        display: flex;
-        gap: 1rem;
-        margin: 1rem 0;
-    }
-    
-    .practice-output {
-        background-color: var(--surface-color);
-        border: 1px solid var(--border-color);
-        border-radius: var(--radius);
-        padding: 1rem;
-        margin-top: 1rem;
-        min-height: 100px;
-    }
-    
-    .challenge-info {
-        margin: 1rem 0;
-    }
-    
-    .challenge-info .difficulty {
-        margin-right: 1rem;
+    .saved-algorithm-item button {
+        margin-right: 0.5rem;
     }
 `;
-document.head.appendChild(style);
+document.head.appendChild(modalStyles);
